@@ -27,10 +27,10 @@ class DynamoMemoryStore:
       - memory profile:  candidateId
       - session index:   "{candidateId}#index"     -> JSON list of SessionSummary
       - full session:    "{candidateId}#session#{sessionId}" -> JSON SessionRecord
-    The index item is summaries only (small), so it never approaches the 400KB
-    item limit; full transcripts live in their own per-session items.
       - guest spending:  "guest#day"               -> JSON GuestDay (versioned)
       - guest trial:     "guest#trial#{trialId}"   -> JSON GuestTrial
+    The index item is summaries only (small), so it never approaches the 400KB
+    item limit; full transcripts live in their own per-session items.
     Guest items carry `expiresAt` (epoch seconds) for the table's TTL; no other item does.
 
     Both the memory-profile item and the session-index item carry a `version`

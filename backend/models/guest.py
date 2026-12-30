@@ -23,6 +23,19 @@ GUEST_ROLES: dict[str, GuestRole] = {
 Step = Literal["reply", "verdict", "plan"]
 
 
+class GuestQuestion(_Base):
+    role_key: str
+    role_label: str
+    prompt: str
+
+
+class GuestInfo(_Base):
+    open: bool
+    reason: Literal["", "daily_limit", "full_now", "visitor_limit", "unavailable"]
+    minutes: int
+    questions: list[GuestQuestion]
+
+
 class TraceStep(_Base):
     """One line of "How it decided": which agent ran, and on what."""
     agent: str
