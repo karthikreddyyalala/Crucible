@@ -74,8 +74,9 @@ export function Privacy() {
                 hours. Amazon does the deleting and can take a few days more.
               </li>
               <li>
-                To limit trials per person, we keep your internet address in a scrambled form
-                that changes every day and can't be read back.
+                To limit trials per person, we keep a scrambled form of your internet address,
+                stored with the trial's number, for up to a few days. The scrambling changes every
+                day.
               </li>
               <li>
                 If you speak your answer, your browser's own speech service turns it into text.

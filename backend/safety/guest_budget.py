@@ -33,7 +33,7 @@ def _live(charge: GuestCharge, now: float) -> bool:
 def day_for(day: GuestDay | None, now: float) -> GuestDay:
     """Today's record. A new UTC day starts empty, except for trials still running."""
     today = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
-    if day and day.date == today:
+    if day and day.date >= today:  # later: this request began just before midnight
         return day
     running = {k: c for k, c in day.trials.items() if _live(c, now)} if day else {}
     return GuestDay(date=today, salt=secrets.token_hex(16), trials=running)
@@ -44,7 +44,7 @@ def committed_usd(day: GuestDay, now: float) -> float:
 
 
 def visitor_hash(day: GuestDay, host: str | None) -> str:
-    """The address, unreadable and different every day. "" when unknown: only the daily cap applies."""
+    """The address, scrambled differently every day (not secret from anyone who can read the salt). "" when unknown: only the daily cap applies."""
     try:
         ip = ipaddress.ip_address(host or "")
     except ValueError:
@@ -92,7 +92,10 @@ def claim(charge: GuestCharge, step: Step, now: float) -> None:
 
 def settle(charge: GuestCharge, step: Step, usage: list[CallUsage] | None) -> None:
     """Lower the ceiling to the real cost. [] means nothing ran. None (the step failed) or a retried
-    call keeps the ceiling, because a try that timed out is billed but reports no tokens."""
+    call keeps the ceiling, because a try that timed out is billed but reports no tokens. Runs once per claim: if the save's reply is lost, it is replayed on
+    its own result and must not refund again."""
+    if charge.busy_step != step:
+        return
     charge.busy_step = ""
     if usage is None or any(u.attempts > 1 or not u.success for u in usage):
         return

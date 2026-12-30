@@ -152,3 +152,17 @@ def test_ceilings_cover_the_prompts(role):
     for step, ceiling in b.CEILING_USD.items():
         worst = ((trusted[step] / 3 + visitor_bytes[step]) * 3 + b.MAX_TOKENS[step] * 15) / 1e6
         assert worst * b.TRIES * b.MARGIN <= ceiling, step
+
+
+def test_settling_twice_refunds_once():
+    # A lost database reply makes the settle write run again on its own result.
+    c = charge()
+    b.claim(c, "reply", NOW)
+    b.settle(c, "reply", used(0.02))
+    b.settle(c, "reply", used(0.02))
+    assert c.charged_usd == pytest.approx(0.022, abs=1e-5)
+
+
+def test_a_request_from_before_midnight_keeps_the_new_day():
+    today = day(charge(done=True, charged_usd=0.05))
+    assert b.day_for(today, NOW - 86_400) is today

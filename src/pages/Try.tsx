@@ -338,7 +338,6 @@ function Results({ trial }: { trial: Trial }) {
       tabIndex={-1}
       aria-label="Results"
       aria-live="polite"
-      aria-busy={state.phase === "judging" || state.phase === "planning"}
       className="scroll-mt-24 space-y-14 border-t border-line pt-12 focus:outline-none"
     >
       {verdict ? (

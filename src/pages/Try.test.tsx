@@ -66,6 +66,8 @@ describe("Try", () => {
     expect(await screen.findByText(example.verdict.evaluation.survivalReasoning)).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Your next interview" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Results" })).toHaveAttribute("aria-live", "polite");
+    // Busy would hold the verdict back from screen readers until the plan is ready.
+    expect(screen.getByRole("region", { name: "Results" })).not.toHaveAttribute("aria-busy");
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(screen.queryByRole("timer")).toBeNull();
     expect(screen.queryByText("Show me a strong answer")).toBeNull();
