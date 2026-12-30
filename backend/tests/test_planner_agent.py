@@ -145,3 +145,11 @@ def test_planner_prompt_only_writes_non_coding_questions_itself():
     from agents.planner import _PROMPT
     assert "write all non-coding questions yourself" in _PROMPT
     assert "write all questions yourself" not in _PROMPT
+
+
+def test_behavioral_prompt_makes_a_weakness_change_the_questions():
+    """Marking a question it would have asked anyway is not adapting (guest_plan_check, 2026-12-29)."""
+    from agents.planner import _PROMPT
+    rule = " ".join(_PROMPT.split())
+    assert "choose at least 2 of the 5 questions because of the weakness" in rule
+    assert "Marking a question you would have asked anyway does not count" in rule

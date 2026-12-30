@@ -81,6 +81,13 @@ npx tsc -b --noEmit                # typecheck
 - Deploy is plain shell scripts, no Terraform/CDK — fine for a single-Lambda app.
 - Tavus avatar is optional and feature-flagged; the app must never block on it.
 
+## Guest trial
+
+Anyone can answer one real question at `/try` with no account (`backend/routes/guest.py`,
+`backend/safety/guest_budget.py`). The server holds the limits: $3 a day, 3 trials per visitor a
+day, 10 minutes to answer, $0.50 at most per trial. Set `CRUCIBLE_GUEST_DAILY_USD=0` to close it.
+Results: [evals-guest-trial.md](evals-guest-trial.md).
+
 ## What's next
 
 The full task-by-task breakdown — exact files, acceptance criteria, why each

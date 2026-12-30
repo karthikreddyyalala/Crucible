@@ -233,3 +233,17 @@ def test_bedrock_is_the_default_provider(monkeypatch):
     LLMClient(client=fake).structured(
         agent="t", model="us.anthropic.claude-sonnet-4-6", system="s", user="u", schema=_Shape)
     assert fake.calls[0]["model"] == "us.anthropic.claude-sonnet-4-6"
+
+
+def test_retry_tokens_add_up():
+    """Every try is billed, so a retried call must report all of them."""
+    client = _SequenceClient(["not json", '{"name": "a", "count": 1}'])
+    usage = type("U", (), {"input_tokens": 100, "output_tokens": 10})()
+    original = _FakeMessage.__init__
+    try:
+        _FakeMessage.__init__ = lambda self, text: (original(self, text), setattr(self, "usage", usage))[0]
+        sink = []
+        LLMClient(client=client).structured(agent="a", model="m", system="s", user="u", schema=_Shape, sink=sink)
+    finally:
+        _FakeMessage.__init__ = original
+    assert (sink[0].input_tokens, sink[0].output_tokens, sink[0].attempts) == (200, 20, 2)

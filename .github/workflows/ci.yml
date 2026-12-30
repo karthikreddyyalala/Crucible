@@ -59,3 +59,24 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  e2e:
+    name: Browser (playwright, demo mode)
+    runs-on: ubuntu-24.04 # Playwright 1.52 has no build for the newer image
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npm run test:e2e

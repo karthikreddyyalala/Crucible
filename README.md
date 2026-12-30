@@ -4,6 +4,8 @@ A mock interviewer that talks with you, pushes back on vague answers, and rememb
 
 Live app: https://dvbk879zy1q2l.cloudfront.net
 
+**[Try one question](https://dvbk879zy1q2l.cloudfront.net/try)** with no account. Marcus pushes back on your answer, then you see the verdict and how it changes your next interview.
+
 [![Play the 74-second Crucible demo](docs/media/demo-thumbnail.jpg)](https://karthikreddyy.vercel.app/videos/crucible-launch.mp4)
 
 ## Why I built this

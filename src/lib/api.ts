@@ -46,7 +46,7 @@ async function authHeaders(json = true): Promise<Record<string, string>> {
 // In production (static S3/CloudFront) there's no proxy, so point at the
 // Lambda Function URL via VITE_API_BASE at build time.
 const API_BASE = (import.meta.env.VITE_API_BASE ?? "").replace(/\/$/, "");
-const apiUrl = (path: string) => `${API_BASE}${path}`;
+export const apiUrl = (path: string) => `${API_BASE}${path}`;
 
 const latency = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

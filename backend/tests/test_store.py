@@ -211,8 +211,10 @@ class _FakeTable:
 
     def __init__(self):
         self.items: dict[str, dict] = {}
+        self.reads: list[bool] = []  # ConsistentRead of each get_item
 
-    def get_item(self, Key):
+    def get_item(self, Key, ConsistentRead=False):
+        self.reads.append(ConsistentRead)
         item = self.items.get(Key["candidateId"])
         return {"Item": item} if item is not None else {}
 

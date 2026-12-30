@@ -30,8 +30,9 @@ class LLMClient:
     """
 
     def __init__(self, client: "AnthropicBedrock | Any | None" = None, region: str = "us-east-1",
-                 provider: str | None = None):
+                 provider: str | None = None, sdk_options: dict[str, Any] | None = None):
         self._client = client
+        self._sdk_options = sdk_options or {}  # e.g. timeout, or max_retries for the SDK's own hidden retries
         self._region = region
         self._direct = (provider or os.getenv("INTERVIEWAI_LLM_PROVIDER", "bedrock")) == "anthropic"
 
@@ -39,10 +40,10 @@ class LLMClient:
         if self._client is None:
             if self._direct:
                 from anthropic import Anthropic
-                self._client = Anthropic()
+                self._client = Anthropic(**self._sdk_options)
             else:
                 from anthropic import AnthropicBedrock
-                self._client = AnthropicBedrock(aws_region=self._region)
+                self._client = AnthropicBedrock(aws_region=self._region, **self._sdk_options)
         return self._client
 
     def structured(self, *, agent: str, model: str, system: str, user: str,
@@ -98,8 +99,8 @@ class LLMClient:
                     messages=[{"role": "user", "content": prompt}],
                 )
                 if getattr(message, "usage", None) is not None:
-                    input_tokens = message.usage.input_tokens
-                    output_tokens = message.usage.output_tokens
+                    input_tokens += message.usage.input_tokens
+                    output_tokens += message.usage.output_tokens
                 text = message.content[0].text
                 result = schema.model_validate(extract_json(text))
                 usage = CallUsage(

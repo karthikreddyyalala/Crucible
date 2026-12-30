@@ -1,0 +1,221 @@
+{
+  "recordedAt": "2026-12-29",
+  "question": {
+    "roleKey": "sde",
+    "roleLabel": "Software Engineer",
+    "prompt": "Tell me about a time you fixed a problem nobody had asked you to fix."
+  },
+  "answers": [
+    "Our deploys were really slow and annoying everyone, so we made them a lot faster and the team was happy.",
+    "It went from about 25 minutes to 6. I split the test job and cached the builds."
+  ],
+  "replies": [
+    {
+      "say": "Okay. How much faster, do you have a number?",
+      "needsReply": true,
+      "trace": [
+        {
+          "agent": "Interviewer",
+          "source": "model",
+          "note": "Pushed back on the answer",
+          "model": "claude-sonnet-4-6",
+          "latencyS": 1.9345076669706032,
+          "inputTokens": 6958,
+          "outputTokens": 68,
+          "costUsd": 0.021894
+        }
+      ]
+    },
+    {
+      "say": "Okay, that's what I needed. Give me a moment to go over it.",
+      "needsReply": false,
+      "trace": []
+    }
+  ],
+  "verdict": {
+    "evaluation": {
+      "questionId": "q1",
+      "transcript": "",
+      "rubricScores": {
+        "structure": 2.0,
+        "specificity": 3.0,
+        "impact": 3.0,
+        "ownership": 2.0
+      },
+      "weaknessTags": [
+        "no-star-structure",
+        "vague-impact",
+        "no-ownership",
+        "shallow-depth"
+      ],
+      "followUpCount": 1,
+      "wouldSurviveRealInterview": false,
+      "survivalReasoning": "The candidate only produced a concrete number (25 min \u2192 6 min) after being directly probed, and the answer never explains how they noticed the problem, why nobody else had picked it up, or how they balanced it against assigned work \u2014 all core STAR elements a real interviewer would press on next. To hold up: open with 'I noticed X was costing the team Y, so I decided to fix it myself' and close with who now relies on the improvement.",
+      "keyPoints": [
+        "Deploys were slow and annoying everyone on the team",
+        "Reduced deploy time from 25 minutes to 6 minutes",
+        "Split the test job and cached the builds to achieve the speedup"
+      ],
+      "strength": "You gave a real, checkable number \u2014 25 minutes down to 6 \u2014 and named the two specific techniques (split test job, cached builds) that produced it."
+    },
+    "remembered": {
+      "candidateId": "guest",
+      "recurringWeaknesses": [
+        {
+          "tag": "no-star-structure",
+          "frequency": 1,
+          "lastSeen": "2026-12-30"
+        },
+        {
+          "tag": "vague-impact",
+          "frequency": 1,
+          "lastSeen": "2026-12-30"
+        },
+        {
+          "tag": "no-ownership",
+          "frequency": 1,
+          "lastSeen": "2026-12-30"
+        },
+        {
+          "tag": "shallow-depth",
+          "frequency": 1,
+          "lastSeen": "2026-12-30"
+        }
+      ],
+      "improvementTrend": [
+        {
+          "sessionDate": "2026-12-30",
+          "avgScore": 2.5
+        }
+      ],
+      "strongAreas": []
+    },
+    "trace": [
+      {
+        "agent": "Evaluator",
+        "source": "model",
+        "note": "Would not survive",
+        "model": "claude-sonnet-4-6",
+        "latencyS": 7.321609915990848,
+        "inputTokens": 2269,
+        "outputTokens": 343,
+        "costUsd": 0.011952
+      },
+      {
+        "agent": "Memory",
+        "source": "code",
+        "note": "Remembered: No star structure, Vague impact, No ownership, Shallow depth",
+        "model": "",
+        "latencyS": 0.0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "costUsd": 0.0
+      }
+    ]
+  },
+  "plan": {
+    "changed": true,
+    "before": {
+      "sessionId": "guest",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "behavioral",
+          "prompt": "Walk me through your background.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-intro-1"
+        },
+        {
+          "id": "q2",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you failed.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-failure-1"
+        },
+        {
+          "id": "q3",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you disagreed with a teammate about a technical approach.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-conflict-1"
+        },
+        {
+          "id": "q4",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you had more work than you could finish.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-priorities-1"
+        },
+        {
+          "id": "q5",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you had to become productive fast in a codebase or technology you'd never used.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-ramp-up-1"
+        }
+      ]
+    },
+    "after": {
+      "sessionId": "guest",
+      "questions": [
+        {
+          "id": "q1",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you failed.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-failure-1"
+        },
+        {
+          "id": "q2",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you had more work than you could finish.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-priorities-1"
+        },
+        {
+          "id": "q3",
+          "type": "behavioral",
+          "prompt": "Walk me through the most technically challenging project you've worked on.",
+          "targetDifficulty": 4,
+          "weightedFromWeakness": true,
+          "exemplarId": "sde-beh-challenging-project-1"
+        },
+        {
+          "id": "q4",
+          "type": "behavioral",
+          "prompt": "Tell me about a project you owned where the deadline felt unrealistic.",
+          "targetDifficulty": 4,
+          "weightedFromWeakness": true,
+          "exemplarId": "sde-beh-ownership-1"
+        },
+        {
+          "id": "q5",
+          "type": "behavioral",
+          "prompt": "Tell me about a time you had to become productive fast in a codebase or technology you'd never used.",
+          "targetDifficulty": 2,
+          "weightedFromWeakness": false,
+          "exemplarId": "sde-beh-ramp-up-1"
+        }
+      ]
+    },
+    "trace": [
+      {
+        "agent": "Planner",
+        "source": "model",
+        "note": "2 of 5 questions aimed at a weak spot",
+        "model": "claude-sonnet-4-6",
+        "latencyS": 6.2440547500154935,
+        "inputTokens": 5524,
+        "outputTokens": 461,
+        "costUsd": 0.023487
+      }
+    ]
+  }
+}

@@ -79,6 +79,18 @@ follow-ups are the Interviewer agent's job, NOT yours.
   needs the time). The coding problem is easy for junior, medium for mid, medium or hard
   for senior. Weight toward résumé-to-JD gaps and MemoryProfile weaknesses.
 - "behavioral": 5 questions, all type="behavioral".
+  When MemoryProfile has any recurring weakness, choose at least 2 of the 5 questions
+  because of the weakness, and set weightedFromWeakness=true on exactly those:
+    1. Pick these first, before the classics. Compare every bank question's `signal` with
+       the weakness and take the ones where that habit would show most clearly: for vague
+       impact, stories that need a measured result; for no ownership, stories that turn on
+       the candidate's own decision or mistake; for rambling, questions that need a tight,
+       ordered story.
+    2. They don't need to be very_common. Marking a question you would have asked anyway
+       does not count: at least one must be a question you would not pick for a candidate
+       with an empty MemoryProfile.
+    3. With several weaknesses, cover the most frequent first, at most 3 marked questions.
+    4. Fill the rest with very_common classics, unmarked.
 - "technical": 4 questions, all type="technical".
 - "system_design": 2 questions, all type="system_design".
 - "coding": 2 questions, all type="coding", easier first:

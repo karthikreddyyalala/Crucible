@@ -54,6 +54,10 @@ class Settings(BaseSettings):
     cognito_user_pool_id: str = ""
     cognito_client_id: str = ""
 
+    # No-account trials (routes/guest.py): Claude spend per UTC day, 0 turns them off.
+    guest_daily_usd: float = Field(3.0, ge=0)
+    guest_trials_per_visitor: int = Field(3, ge=1)
+
     run_llm_evals: bool = False
 
     # Tavus video avatar (optional, off by default). The API key is a paid

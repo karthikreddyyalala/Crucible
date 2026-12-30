@@ -1,7 +1,9 @@
 import json
+import time
 from typing import Any
 
 from models.contracts import MemoryProfile, SessionRecord, SessionSummary
+from models.guest import GuestDay, GuestTrial
 from store.base import VersionConflict
 
 # put_session's index upsert never calls an LLM, so it's cheap to retry
@@ -25,8 +27,11 @@ class DynamoMemoryStore:
       - memory profile:  candidateId
       - session index:   "{candidateId}#index"     -> JSON list of SessionSummary
       - full session:    "{candidateId}#session#{sessionId}" -> JSON SessionRecord
+      - guest spending:  "guest#day"               -> JSON GuestDay (versioned)
+      - guest trial:     "guest#trial#{trialId}"   -> JSON GuestTrial
     The index item is summaries only (small), so it never approaches the 400KB
     item limit; full transcripts live in their own per-session items.
+    Guest items carry `expiresAt` (epoch seconds) for the table's TTL; no other item does.
 
     Both the memory-profile item and the session-index item carry a `version`
     (N) attribute used for optimistic locking: put_memory_cas and the internal
@@ -75,29 +80,12 @@ class DynamoMemoryStore:
         )
 
     def put_memory_cas(self, profile: MemoryProfile, expected_version: int) -> None:
-        from botocore.exceptions import ClientError
-
         item = {
             "candidateId": profile.candidate_id,
             "profileJson": profile.model_dump_json(by_alias=True),
             "version": expected_version + 1,
         }
-        try:
-            if expected_version == 0:
-                self._table.put_item(Item=item, ConditionExpression="attribute_not_exists(version)")
-            else:
-                self._table.put_item(
-                    Item=item,
-                    ConditionExpression="version = :expected",
-                    ExpressionAttributeValues={":expected": expected_version},
-                )
-        except ClientError as exc:
-            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
-                raise VersionConflict(
-                    f"memory for {profile.candidate_id} changed since it was read "
-                    f"(expected version {expected_version})"
-                ) from exc
-            raise
+        self._put_cas(item, expected_version, f"memory for {profile.candidate_id}")
 
     def put_session(self, record: SessionRecord) -> None:
         # The full record lives at its own key — no read-modify-write, no race.
@@ -132,29 +120,12 @@ class DynamoMemoryStore:
         return summaries, int(item.get("version", 0))
 
     def _write_index_cas(self, candidate_id: str, summaries: list[SessionSummary], expected_version: int) -> None:
-        from botocore.exceptions import ClientError
-
         item = {
             "candidateId": self._index_key(candidate_id),
             "sessionsJson": json.dumps([s.model_dump(by_alias=True) for s in summaries]),
             "version": expected_version + 1,
         }
-        try:
-            if expected_version == 0:
-                self._table.put_item(Item=item, ConditionExpression="attribute_not_exists(version)")
-            else:
-                self._table.put_item(
-                    Item=item,
-                    ConditionExpression="version = :expected",
-                    ExpressionAttributeValues={":expected": expected_version},
-                )
-        except ClientError as exc:
-            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
-                raise VersionConflict(
-                    f"session index for {candidate_id} changed since it was read "
-                    f"(expected version {expected_version})"
-                ) from exc
-            raise
+        self._put_cas(item, expected_version, f"session index for {candidate_id}")
 
     def _read_index(self, candidate_id: str) -> list[SessionSummary]:
         summaries, _version = self._read_index_versioned(candidate_id)
@@ -173,3 +144,42 @@ class DynamoMemoryStore:
         if not item:
             return None
         return SessionRecord.model_validate_json(item["recordJson"])
+
+    def _put_cas(self, item: dict[str, Any], expected_version: int, what: str) -> None:
+        """Write only if the stored version is still the one that was read (0: nothing stored yet)."""
+        from botocore.exceptions import ClientError
+
+        condition: dict[str, Any] = {"ConditionExpression": "attribute_not_exists(version)"}
+        if expected_version:
+            condition = {"ConditionExpression": "version = :expected",
+                         "ExpressionAttributeValues": {":expected": expected_version}}
+        try:
+            self._table.put_item(Item=item, **condition)
+        except ClientError as exc:
+            if exc.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                raise VersionConflict(
+                    f"{what} changed since it was read (expected version {expected_version})") from exc
+            raise
+
+    def _get_guest(self, key: str) -> dict[str, Any] | None:
+        return self._table.get_item(Key={"candidateId": key}, ConsistentRead=True).get("Item")
+
+    def get_guest_day(self) -> tuple[GuestDay | None, int]:
+        item = self._get_guest("guest#day")
+        return (GuestDay.model_validate_json(item["dayJson"]), int(item["version"])) if item else (None, 0)
+
+    def put_guest_day_cas(self, day: GuestDay, expected_version: int) -> None:
+        self._put_cas({
+            "candidateId": "guest#day", "dayJson": day.model_dump_json(by_alias=True),
+            "version": expected_version + 1, "expiresAt": int(time.time()) + 2 * 86400,
+        }, expected_version, "guest day")
+
+    def get_guest_trial(self, trial_id: str) -> GuestTrial | None:
+        item = self._get_guest(f"guest#trial#{trial_id}")
+        return GuestTrial.model_validate_json(item["trialJson"]) if item else None
+
+    def put_guest_trial(self, trial_id: str, trial: GuestTrial) -> None:
+        self._table.put_item(Item={
+            "candidateId": f"guest#trial#{trial_id}", "trialJson": trial.model_dump_json(by_alias=True),
+            "expiresAt": int(time.time()) + 86400,
+        })

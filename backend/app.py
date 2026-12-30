@@ -20,6 +20,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from config.settings import Settings
 from llm.client import LLMClient
+from routes.guest import build_guest_router
 from routes.session import build_session_router
 from store.base import MemoryStore
 from store.in_memory import InMemoryStore
@@ -48,6 +49,12 @@ def _build_tavus(settings: Settings):
     return TavusClient(api_key=settings.tavus_api_key, base_url=settings.tavus_base_url)
 
 
+def _build_guest_llm(settings: Settings) -> LLMClient:
+    # No hidden SDK retries: guest_budget prices exactly two tries a step, and both must end
+    # before Lambda stops at 60 seconds.
+    return LLMClient(region=settings.aws_region, sdk_options={"max_retries": 0, "timeout": 25})
+
+
 def _build_tts(settings: Settings):
     if not settings.elevenlabs_enabled:
         return None
@@ -72,6 +79,7 @@ def create_app(
     tavus_client=None, tts_client=None, stt_client=None,
 ) -> FastAPI:
     settings = settings or Settings()
+    guest_llm = llm if llm is not None else _build_guest_llm(settings)
     llm = llm if llm is not None else LLMClient(region=settings.aws_region)
     store = store if store is not None else _build_store(settings)
     tavus_client = tavus_client if tavus_client is not None else _build_tavus(settings)
@@ -113,6 +121,7 @@ def create_app(
             llm=llm, settings=settings, store=store, tavus_client=tavus_client, tts_client=tts_client, stt_client=stt_client,
         )
     )
+    app.include_router(build_guest_router(llm=guest_llm, settings=settings, store=store))
     return app
 
 

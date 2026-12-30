@@ -9,6 +9,7 @@ import { Setup } from "./pages/Setup";
 import { Interview } from "./pages/Interview";
 import { Results } from "./pages/Results";
 import { Privacy } from "./pages/Privacy";
+import { Try } from "./pages/Try";
 
 export function App() {
   return (
@@ -18,6 +19,7 @@ export function App() {
         <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/try" element={<Try />} />
         <Route
           path="/dashboard"
           element={

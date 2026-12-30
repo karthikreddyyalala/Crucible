@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { TopBar } from "@/components/TopBar";
 
-const UPDATED = "July 2026";
+const UPDATED = "December 2026";
 
 export function Privacy() {
   return (
@@ -59,6 +59,28 @@ export function Privacy() {
               <li>
                 Your in-progress session is autosaved to your browser's local storage so a
                 refresh doesn't lose it. It never leaves your device.
+              </li>
+            </ul>
+          </Section>
+
+          <Section title="Trying it without an account">
+            <ul className="ml-4 list-disc space-y-2 marker:text-fog">
+              <li>
+                Your answers to the one trial question are sent to{" "}
+                <span className="text-chalk">Claude on Amazon Bedrock</span> to run it.
+              </li>
+              <li>
+                The trial is stored with no name, email or address, and set to delete after 24
+                hours. Amazon does the deleting and can take a few days more.
+              </li>
+              <li>
+                To limit trials per person, we keep a scrambled form of your internet address,
+                stored with the trial's number, for up to a few days. The scrambling changes every
+                day.
+              </li>
+              <li>
+                If you speak your answer, your browser's own speech service turns it into text.
+                In some browsers that sends the audio to the browser's maker.
               </li>
             </ul>
           </Section>

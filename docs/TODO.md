@@ -3,6 +3,17 @@
 Living list. Updated as work happens; newest decisions at the bottom of each section.
 Status: `[ ]` open · `[~]` in progress · `[x]` done · `[-]` dropped (with reason)
 
+## Now: Guest trial (branch `feat/guest-trial`)
+
+Spec: docs/superpowers/specs/2026-12-30-guest-trial-design.md · Plan: docs/superpowers/plans/2026-12-30-guest-trial.md
+
+- [x] One real question at `/try` with no account: pushback, verdict, memory, next plan, trace
+- [x] Limits on the server: $3 a day, 3 trials per visitor a day, 10 minutes to answer, $0.50 at most per trial
+- [x] Planner picks at least 2 of 5 behavioral questions because of a weak spot (all behavioral interviews)
+- [x] Paid checks, $0.77: docs/evals-guest-trial.md
+- [ ] Deploy, turn on DynamoDB expiry (`expiresAt`), then one live trial
+- [ ] Next: skill scores that let a fixed weak spot drop out of memory
+
 ## Done — Question quality (branch `feat/question-bank`, merged)
 
 Goal: every question Marcus asks is one a strong real interviewer would ask, with
