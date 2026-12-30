@@ -1,4 +1,7 @@
+from threading import Lock
+
 from models.contracts import MemoryProfile, SessionRecord, SessionSummary
+from models.guest import GuestDay, GuestTrial
 from store.base import VersionConflict
 
 
@@ -10,6 +13,9 @@ class InMemoryStore:
         self._mem_version: dict[str, int] = {}
         # candidate_id -> {session_id -> SessionRecord}
         self._sessions: dict[str, dict[str, SessionRecord]] = {}
+        self._guest_day: tuple[GuestDay | None, int] = (None, 0)
+        self._guest_trials: dict[str, GuestTrial] = {}
+        self._guest_lock = Lock()
 
     def get_memory(self, candidate_id: str) -> MemoryProfile | None:
         return self._mem.get(candidate_id)
@@ -47,3 +53,20 @@ class InMemoryStore:
 
     def get_session(self, candidate_id: str, session_id: str) -> SessionRecord | None:
         return self._sessions.get(candidate_id, {}).get(session_id)
+
+    def get_guest_day(self) -> tuple[GuestDay | None, int]:
+        day, version = self._guest_day
+        return (day.model_copy(deep=True) if day else None), version
+
+    def put_guest_day_cas(self, day: GuestDay, expected_version: int) -> None:
+        with self._guest_lock:
+            if self._guest_day[1] != expected_version:
+                raise VersionConflict(f"guest day is at version {self._guest_day[1]}, expected {expected_version}")
+            self._guest_day = (day.model_copy(deep=True), expected_version + 1)
+
+    def get_guest_trial(self, trial_id: str) -> GuestTrial | None:
+        trial = self._guest_trials.get(trial_id)
+        return trial.model_copy(deep=True) if trial else None
+
+    def put_guest_trial(self, trial_id: str, trial: GuestTrial) -> None:
+        self._guest_trials[trial_id] = trial.model_copy(deep=True)

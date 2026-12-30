@@ -1,6 +1,12 @@
-from typing import Protocol
+import random
+import time
+from typing import Callable, Protocol, TypeVar
 
 from models.contracts import MemoryProfile, SessionRecord, SessionSummary
+from models.guest import GuestDay, GuestTrial
+from safety.guest_budget import day_for
+
+T = TypeVar("T")
 
 
 class VersionConflict(Exception):
@@ -57,3 +63,33 @@ class MemoryStore(Protocol):
     def list_sessions(self, candidate_id: str) -> list[SessionSummary]: ...
 
     def get_session(self, candidate_id: str, session_id: str) -> SessionRecord | None: ...
+
+    # No-account trials. The day record (all spending) is compare-and-swap; a trial's own record is a
+    # plain put because only the holder of its busy lease writes it.
+    def get_guest_day(self) -> tuple[GuestDay | None, int]: ...
+
+    def put_guest_day_cas(self, day: GuestDay, expected_version: int) -> None: ...
+
+    def get_guest_trial(self, trial_id: str) -> GuestTrial | None: ...
+
+    def put_guest_trial(self, trial_id: str, trial: GuestTrial) -> None: ...
+
+
+_GUEST_DAY_ATTEMPTS = 8
+
+
+def update_guest_day(store: MemoryStore, now: float, change: Callable[[GuestDay], T]) -> T:
+    """Read today's record, change it, save it only if nobody else did meanwhile; otherwise start over
+    from their version. Whatever `change` raises is raised before anything is saved."""
+    for attempt in range(_GUEST_DAY_ATTEMPTS):
+        stored, version = store.get_guest_day()
+        day = day_for(stored, now)
+        result = change(day)
+        try:
+            store.put_guest_day_cas(day, version)
+            return result
+        except VersionConflict:
+            if attempt == _GUEST_DAY_ATTEMPTS - 1:
+                raise
+            time.sleep(random.uniform(0, 0.05 * (attempt + 1)))
+    raise AssertionError("unreachable")
