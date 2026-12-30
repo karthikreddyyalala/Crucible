@@ -85,15 +85,16 @@ function HeroSection() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.82, duration: 0.7 }}
-            className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3"
+            className="mt-9"
           >
-            <MagneticButton to="/setup">
-              Start an interview
-              <ArrowRight size={17} weight="bold" aria-hidden />
-            </MagneticButton>
-            <a href="#how" className={`inline-flex ${QUIET_LINK}`}>
-              See how it works
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <MagneticButton to="/try">
+                Try one question
+                <ArrowRight size={17} weight="bold" aria-hidden />
+              </MagneticButton>
+              <MagneticButton to="/setup" variant="outline">Start an interview</MagneticButton>
+            </div>
+            <p className="mt-4 text-[13px] text-mist">The question needs no account.</p>
           </motion.div>
         </div>
 
@@ -213,7 +214,7 @@ function MemoryLoopSection() {
     },
     {
       title: "Next time starts there",
-      body: "Your next session asks more where you slipped, until it stops showing up.",
+      body: "Your next session asks more where you slipped.",
     },
   ];
   return (

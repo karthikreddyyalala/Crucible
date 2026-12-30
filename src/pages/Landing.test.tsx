@@ -24,6 +24,20 @@ describe("Landing", () => {
     }
   });
 
+  it("leads with the no-account trial", () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    const first = within(screen.getByRole("main")).getAllByRole("link")[0];
+    expect(first).toHaveAccessibleName("Try one question");
+    expect(first).toHaveAttribute("href", "/try");
+    expect(screen.getByText("The question needs no account.")).toBeInTheDocument();
+  });
+
+  it("doesn't claim a weak spot is dropped once fixed, because memory never drops one", () => {
+    render(<MemoryRouter><Landing /></MemoryRouter>);
+    expect(screen.queryByText(/until it stops showing up/)).toBeNull();
+    expect(screen.getByText("Your next session asks more where you slipped.")).toBeInTheDocument();
+  });
+
   it("offers a way to your progress and the privacy page", () => {
     render(<MemoryRouter><Landing /></MemoryRouter>);
     expect(screen.getAllByRole("link", { name: "Your progress" })[0]).toHaveAttribute("href", "/dashboard");
