@@ -60,7 +60,7 @@
   - `test_guest_questions_are_real_bank_questions`: for each role, `find_exemplar(id)` exists, `.type == "behavioral"`, `"mid" in .levels`, and its prompt equals the spec's text.
   - `test_first_memory_counts_in_code`: tags `["vague-impact", "vague-impact", "no-ownership"]`, scores `{"structure": 4, "impact": 1.5}` give two weaknesses with `frequency == 1` and `last_seen == today`, `improvement_trend[0].avg_score == 2.75`, `strong_areas == ["structure"]`. No scores gives an empty trend.
   - `test_plans_differ_only_by_memory`: with a fake LLM that records `user`, two calls with different memories have identical text once the `MemoryProfile:` block is removed; the answered question's id is absent; `sessionId: guest` in both.
-  - `test_guest_planner_matches_session_start`: same model and temperature settings as `build_session_start_graph` gets in `app.py`.
+  - `test_guest_planner_matches_session_start`: same model and temperature settings as `build_session_start_graph` gets in `routes/session.py`.
   - `test_plan_ids_are_cleaned`: an invented `exemplarId` becomes `None` and ids come back as `q1..qn`.
 - [ ] **Step 2:** `cd backend && python3 -m pytest -q tests/test_guest_plan.py`. Expected: import errors.
 - [ ] **Step 3: Implement.** `guest_plan` uses mode `behavioral`, level `mid`, `find_style("general")`, an `IntakeProfile` with only `target_role` set (3 years, empty lists), and `bank_for(...)` in file order without the answered question. **Do not use `seeded_order`.** Reuse `keep_known_exemplars` and `plain_dashes`, then rename ids as `planner_node` does.
