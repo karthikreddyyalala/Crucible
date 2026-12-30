@@ -62,7 +62,7 @@ jobs:
 
   e2e:
     name: Browser (playwright, demo mode)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.52 has no build for the newer image
     steps:
       - uses: actions/checkout@v4
 
