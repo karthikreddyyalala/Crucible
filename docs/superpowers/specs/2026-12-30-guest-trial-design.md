@@ -91,8 +91,12 @@ The fixed closing line: "Okay, that's what I needed. Give me a moment to go over
 
 **Every step is stored before the browser gets it.** A refresh, a double click or a dropped
 connection returns the stored result and never pays twice. A step in progress is marked busy
-for 65 seconds (Lambda stops at 60), so a crashed step can be retried. A trial expires after
-30 minutes.
+for 65 seconds (Lambda stops at 60), so a crashed step can be retried. A trial expires
+15 minutes after the first answer.
+
+**A slow step doesn't look like a failure.** If the gateway gives up at 30 seconds, the server can
+still finish. The page keeps checking with the same trial id for up to 75 seconds and shows the
+result when it lands.
 
 **Memory is computed in code, and the page says so.** One answer gives one `MemoryProfile`:
 each weakness tag once, today's average, and criteria scored 4 or more as strong areas. No
@@ -102,7 +106,9 @@ model call is needed to count to one.
 (mid), mode (behavioral), question order and bank, minus the question just answered. The only
 difference is memory. The "without memory" plan is made once per role by the real Planner and
 saved in the repo. The page marks questions the Planner says came from a weak spot. It does not
-claim which weak spot, because the Planner doesn't say.
+claim which weak spot, because the Planner doesn't say. Code compares the two lists of questions,
+so the page says the plan changed only when it did. If a weak spot was noted but the questions came
+back the same, it says "Marcus noted a weak spot, but the Planner kept the same questions this time."
 
 **If the answer has no weak spots,** the Planner doesn't run. The page says "Nothing to carry
 over from this answer, so your next plan stays the same" and shows the one plan.
@@ -111,20 +117,26 @@ over from this answer, so your next plan stays the same" and shows the one plan.
 
 Claude usage only, counted at list price plus 10% in case Bedrock charges more, per UTC day.
 
-- One stored record holds the whole day: every trial and what it has been charged.
+- One small stored record holds the day's spending: every trial and what it has been charged. The
+  conversation itself is stored separately, one record per trial, so a busy day can't outgrow the
+  database's 400 KB limit per record.
 - Starting a trial needs **$0.50** free. That covers a trial's worst case.
 - Before each paid step the step's ceiling is charged; when the step finishes, the charge drops
-  to the real cost. If a step crashes or fails, the full ceiling stays charged.
+  to the real cost. If a step crashes, fails or needed a second try, the full ceiling stays charged.
+- The Claude library's own hidden retries are turned off for trials, with a 25 second limit per try,
+  so two tries really is the most that can be billed.
 
 | Step | Ceiling | Output limit | Tries |
 |---|---|---|---|
-| Interviewer (up to 2 calls) | $0.13 each | 1,000 tokens | 2 |
+| Interviewer (up to 2 calls) | $0.14 each | 1,000 tokens | 2 |
 | Evaluator | $0.12 | 1,000 tokens | 2 |
-| Planner | $0.09 | 1,500 tokens | 2 |
+| Planner | $0.10 | 1,500 tokens | 2 |
 
 - Unfinished live trials count as $0.50. Finished or expired ones count what they were charged.
 - Two requests at once can't both take the last $0.50: the record is saved only if nobody else
   changed it since it was read, the way memory already works. No new AWS permission is needed.
+- If trials in progress are holding the last of the money, new visitors are told to come back in a few
+  minutes, not that the day is used up.
 - If the record can't be read or saved, or a model has no known price, trials are closed.
 - A test fails if a prompt grows past what its ceiling covers.
 
@@ -144,7 +156,9 @@ the address is missing, only the $3 limit applies.
 
 | Case | What the visitor sees |
 |---|---|
-| Daily limit reached, or trials are off | The recorded example, with "Live trials are used up for today" |
+| Daily limit reached | The recorded example, with "Live trials are used up for today" |
+| Trials are off, or the spending record can't be read | The recorded example, with "Live trials are closed right now" |
+| All 6 live spots taken | The recorded example, with "All live spots are taken right now. Try again in a few minutes." |
 | 3 trials used | The recorded example, with "You've used today's 3 trials" |
 | Abusive text | "Let's keep it professional." Nothing is sent to the model and they can rewrite it |
 | Empty or over 1,500 characters | Send is disabled with the reason; the server also checks |
@@ -158,8 +172,9 @@ written by us and that Marcus, the verdict and the plans are real output.
 
 ## Privacy
 
-- Guest answers stay in the day's record until the first trial on a later day replaces it.
-  There is no name, email or raw address in it.
+- Guest answers are set to delete after 24 hours. AWS does the deleting and can take a few days more.
+  They are stored with no name, email or raw address. This uses the database's built-in expiry
+  setting, which is free and must be switched on once at deploy. Saved accounts are not affected.
 - Under the box: "Your answer is sent to Claude on Amazon Bedrock to run this trial. Don't
   include anything confidential."
 - The Privacy page gets a guest section, including that spoken answers use the browser's own
@@ -184,8 +199,8 @@ can earn the old line back.
 
 ## Proof before launch
 
-1. **Before building the page:** check that a weak spot really changes the plan. Eight Planner
-   calls. If it doesn't, stop and rethink that section.
+1. **Before building the page:** check that a weak spot really changes the plan. Ten Planner
+   calls, including repeats with no memory to show how much plans vary by themselves. If it doesn't, stop and rethink that section.
 2. **Before deploying:** six scripted visitors (vague, strong, "I don't know", off topic,
    instructing the AI, very short), read by hand. Records real cost and time, and gives us the
    recorded example.
