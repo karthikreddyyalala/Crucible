@@ -38,3 +38,19 @@ Average $0.059 a trial (launch limit $0.12). Slowest request 10.4 s (limit 25 s)
 
 **Noticed:** the verdict needed a second try for the last two visitors, whose answers had nothing to
 score. It worked, but doubles that step's cost. One of Marcus's lines asked two questions at once.
+
+## 3. Live site
+
+One trial on the deployed site on 2026-12-30, Claude Sonnet 4.6 on Amazon Bedrock, vague answers to
+the Software Engineer question, through the real page in a browser.
+
+- Marcus asked "How much faster, do you have a number?" The verdict was "wouldn't survive", with
+  three weak spots remembered.
+- The next plan had 2 of 5 questions aimed at a weak spot. One question was new.
+- Everything appeared without a refresh. Slowest request 4.5 s.
+- Claude cost $0.056. The spending record counted $0.061, because it adds a 10% safety margin.
+- The visitor limit saw the visitor's real address. No backend or browser errors.
+- `/dashboard` still required a login.
+
+**Noticed:** after the second answer dodged the number, Marcus still closed with "Okay, that's what I
+needed." That line is fixed text, and it is too kind for a weak answer.
