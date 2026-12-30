@@ -48,6 +48,12 @@ if [ -n "${CRUCIBLE_TAVUS_API_KEY:-}" ]; then
   echo "==> Tavus avatar: ENABLED (key provided)"
 fi
 
+# Daily Claude budget for no-account trials, in dollars; 0 turns them off. Unset keeps the
+# default in config/settings.py. This script replaces every setting, so pass it on each deploy.
+if [ -n "${CRUCIBLE_GUEST_DAILY_USD:-}" ]; then
+  ENV_JSON="${ENV_JSON},\"INTERVIEWAI_GUEST_DAILY_USD\":\"${CRUCIBLE_GUEST_DAILY_USD}\""
+fi
+
 # ElevenLabs voice: the key lives in the repo-root .env.local (written by
 # `npx @elevenlabs/cli onboard`, gitignored). Read it without echoing; an
 # exported ELEVENLABS_API_KEY in your shell wins. Unset → browser voice.
