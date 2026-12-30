@@ -1,6 +1,6 @@
 # Try one question: a real trial with no account
 
-Date: 2026-12-30. Status: waiting for Karthik's approval.
+Date: 2026-12-30. Status: approved by Karthik, with a visible time limit added.
 
 ## Why
 
@@ -91,8 +91,12 @@ The fixed closing line: "Okay, that's what I needed. Give me a moment to go over
 
 **Every step is stored before the browser gets it.** A refresh, a double click or a dropped
 connection returns the stored result and never pays twice. A step in progress is marked busy
-for 65 seconds (Lambda stops at 60), so a crashed step can be retried. A trial expires
-15 minutes after the first answer.
+for 65 seconds (Lambda stops at 60), so a crashed step can be retried. 
+
+**Time limit: 10 minutes, enforced by the server.** The clock starts with the first answer and is
+shown on the page. After 10 minutes no more answers are accepted. A verdict and plan for answers
+already sent can still finish for 2 more minutes, then the trial is closed for good. Time itself
+costs nothing here (no voice or video runs), but the limit frees the spot for the next visitor.
 
 **A slow step doesn't look like a failure.** If the gateway gives up at 30 seconds, the server can
 still finish. The page keeps checking with the same trial id for up to 75 seconds and shows the
@@ -163,7 +167,7 @@ the address is missing, only the $3 limit applies.
 | Abusive text | "Let's keep it professional." Nothing is sent to the model and they can rewrite it |
 | Empty or over 1,500 characters | Send is disabled with the reason; the server also checks |
 | A step fails | "Marcus hit a snag." Try again, or see the recorded example. Their text is kept |
-| Trial expired | "This trial timed out." Start again |
+| Trial expired | "This trial timed out after 10 minutes." Start again |
 | "I don't know", off topic, or trying to instruct the AI | Marcus handles it as he does today |
 
 **The recorded example** is a complete real run captured before launch, shown with the same

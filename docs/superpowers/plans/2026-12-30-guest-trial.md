@@ -15,7 +15,7 @@
 - Branch `feat/guest-trial`. Conventional commits, author Karthik (`git -c user.name=Karthik commit`), no mention of AI or Claude, no co-author line. Never push to `main`.
 - **Paid steps are marked PAID. Never run one without Karthik's yes to that step.** Everything else is mocked and free. Never load `Settings()` with real keys in a test.
 - AWS: `AWS_PROFILE=crucible` only (account 557690618983), checked before every command. Never the default profile, never the aws-mcp tool.
-- Limits: $3.00 a UTC day, $0.50 reserve, ceilings reply $0.14 / verdict $0.12 / plan $0.10, margin 1.10, 3 trials a visitor, 15 minute expiry, 65 second busy lease, 1,500 characters and 3,000 UTF-8 bytes per answer.
+- Limits: $3.00 a UTC day, $0.50 reserve, ceilings reply $0.14 / verdict $0.12 / plan $0.10, margin 1.10, 3 trials a visitor, answers accepted for 10 minutes, verdict and plan for 12, reserve held for 12, 65 second busy lease, 1,500 characters and 3,000 UTF-8 bytes per answer.
 - Python: type hints everywhere, Pydantic models. TypeScript: no `any`, no barrel files, API calls only in hooks and `src/lib`.
 - New backend modules go in existing folders: `deploy/build-lambda.sh` copies a fixed list.
 - Dark theme tokens from `src/styles/global.css`, Syne headings, JetBrains Mono for data. No emojis or em dashes in copy. Motion respects reduced motion.
@@ -92,11 +92,12 @@
   - `test_second_claim_is_busy_until_the_lease_ends`: refused `busy` at +64 s, allowed at +66 s, and `charged_usd` is then 0.28.
   - `test_claim_never_passes_the_reserve`: with 0.45 charged, `claim(plan)` raises `trial_spent`.
   - `test_admit_needs_the_whole_reserve`: cap 3.0 with 2.51 already charged raises `daily_limit`; with 2.50 it admits. Cap 0 always refuses.
-  - `test_full_now_is_not_daily_limit`: six live trials charged $0.03 each raise `full_now`; 15 minutes later the seventh is admitted.
+  - `test_full_now_is_not_daily_limit`: six live trials charged $0.03 each raise `full_now`; 12 minutes later the seventh is admitted.
+  - `test_answers_stop_at_ten_minutes`: `claim(reply)` at +601 s raises `expired`; `claim(verdict)` works at +601 s and raises at +721 s.
   - `test_live_trials_count_as_the_reserve_and_finished_ones_as_charged`: also expired ones as charged.
   - `test_running_trial_can_finish_when_the_day_is_full`: `claim` never looks at the daily cap.
   - `test_visitor_limit`: the fourth trial raises `visitor_limit`; visitor `""` is never limited; the same trial id again returns the same trial.
-  - `test_new_day_starts_clean`: new salt, old trials gone, except ones under 15 minutes old.
+  - `test_new_day_starts_clean`: new salt, old trials gone, except ones under 12 minutes old.
   - `test_visitor_hash_hides_the_address`: address not in the output, different per salt, same for two addresses in one IPv6 /64.
   - `test_reserve_covers_every_step`: `2 * reply + verdict + plan <= 0.50`.
   - `test_ceilings_cover_the_prompts`: for each step, `((trusted_chars / 3 + visitor_bytes) * 3 + max_tokens * 15) / 1e6 * 2 * 1.10 <= ceiling`, where trusted characters are measured from the real prompt, bank and anchors for the larger role, and visitor bytes are 6,000 (reply), 9,000 (verdict), 0 (plan).
@@ -131,7 +132,7 @@
 
 | Endpoint | Body | Returns |
 |---|---|---|
-| `GET /api/guest` | | `GuestInfo{open: bool, reason: "" \| "daily_limit" \| "full_now" \| "visitor_limit" \| "unavailable", questions: [{roleKey, roleLabel, prompt}]}` |
+| `GET /api/guest` | | `GuestInfo{open: bool, minutes: int, reason: "" \| "daily_limit" \| "full_now" \| "visitor_limit" \| "unavailable", questions: [{roleKey, roleLabel, prompt}]}` |
 | `POST /api/guest/reply` | `{trialId: UUID, roleKey, turn: 1..3, text}` | `GuestReply{say, needsReply: bool, trace: TraceStep[]}` |
 | `POST /api/guest/verdict` | `{trialId}` | `GuestVerdict{evaluation, remembered: MemoryProfile, trace}` |
 | `POST /api/guest/plan` | `{trialId}` | `GuestPlan{changed: bool, before: QuestionPlan, after: QuestionPlan, trace}` |
@@ -201,6 +202,7 @@
 - [ ] **Step 1: Failing tests**
   - Role choice shows both questions; choosing one focuses the answer box.
   - Send is disabled for blank and over-limit text, and a counter shows from 1,300 characters.
+  - The time left is shown from the first answer, announced to screen readers only at 1 minute, and at zero the page shows the timed-out message.
   - Conversation, verdict and plan are in `aria-live="polite"` regions; focus stays in the answer box after Marcus replies.
   - The mic button is hidden when speech isn't supported, and the box stays editable after dictation.
   - `TracePanel` shows model, seconds and cost, and "Computed in code" for memory with no model or cost.
