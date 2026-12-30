@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -82,6 +83,7 @@ def main(argv: list[str] | None = None, llm=None) -> list[dict]:
     ap = argparse.ArgumentParser()
     ap.add_argument("--budget", type=float, default=1.50)
     ap.add_argument("--record", default="")
+    ap.add_argument("--at-once", type=int, default=2)  # each holds $0.50 of the budget while it runs
     args = ap.parse_args(argv)
     if llm is None:
         if os.getenv("INTERVIEWAI_LLM_PROVIDER") != "anthropic":
@@ -89,13 +91,18 @@ def main(argv: list[str] | None = None, llm=None) -> list[dict]:
         from llm.client import LLMClient
         llm = LLMClient(sdk_options={"max_retries": 0, "timeout": 25})
     http, runs = TestClient(make_app(llm, args.budget)), []
-    for visitor in VISITORS:
+
+    def attempt(visitor: dict) -> dict | RuntimeError:
         try:
-            run = run_visitor(http, visitor)
+            return run_visitor(http, visitor)
         except RuntimeError as refused:
-            print(f"\nSTOPPED {refused}")
-            if "limit" in str(refused):
-                break
+            return refused
+
+    with ThreadPoolExecutor(args.at_once) as pool:
+        results = list(pool.map(attempt, VISITORS))
+    for visitor, run in zip(VISITORS, results):
+        if isinstance(run, RuntimeError):
+            print(f"\nSTOPPED {run}")
             continue
         runs.append(run)
         show(visitor, run)

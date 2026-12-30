@@ -81,6 +81,13 @@ def guest_plan(planner: PlannerAgent, role_key: str, memory: MemoryProfile,
         for i, q in enumerate(plan.questions, 1)]})
 
 
+def same_questions(a: QuestionPlan, b: QuestionPlan) -> bool:
+    """Order and wording aside: a bank question asked in other words is still the same question."""
+    def keys(plan: QuestionPlan) -> set[str]:
+        return {q.exemplar_id or q.prompt for q in plan.questions}
+    return keys(a) == keys(b)
+
+
 @lru_cache(maxsize=None)
 def load_baseline(role_key: str) -> QuestionPlan:
     """The same Planner's plan with no memory, made once by evals/guest_plan_check.py --save."""
@@ -351,7 +358,7 @@ def build_guest_router(*, llm, settings: Settings, store: MemoryStore) -> APIRou
             else:
                 after = before
                 step = TraceStep(agent="Planner", source="code", note="Didn't run: nothing to carry over")
-            trial.plan = GuestPlan(changed=[q.prompt for q in before.questions] != [q.prompt for q in after.questions],
+            trial.plan = GuestPlan(changed=not same_questions(before, after),
                                    before=before, after=after, trace=[step])
             return trial.plan
 

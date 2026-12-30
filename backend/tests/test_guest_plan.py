@@ -7,7 +7,7 @@ from config.settings import Settings
 from models.contracts import AnswerEvaluation, MemoryProfile, QuestionPlan, RecurringWeakness
 from models.guest import GUEST_ROLES
 from models.loader import bank_for, find_exemplar
-from routes.guest import first_memory, guest_plan, guest_planner, load_baseline
+from routes.guest import first_memory, guest_plan, guest_planner, load_baseline, same_questions
 
 PROMPTS = {
     "sde": "Tell me about a time you fixed a problem nobody had asked you to fix.",
@@ -74,6 +74,22 @@ def test_guest_planner_matches_session_start():
     llm = FakeLLM()
     guest_plan(guest_planner(llm, s), "sde", memory())
     assert (llm.calls[0]["model"], llm.calls[0]["temperature"]) == ("p-model", 0.2)
+
+
+@pytest.mark.parametrize("role", GUEST_ROLES)
+def test_baselines_are_valid(role):
+    plan = load_baseline(role)
+    offered = {q.id for q in bank_for(role, mode="behavioral", level="mid")} - {GUEST_ROLES[role].exemplar_id}
+    assert len(plan.questions) == 5 and not any(q.weighted_from_weakness for q in plan.questions)
+    assert {q.exemplar_id for q in plan.questions} <= offered
+
+
+def test_rewording_is_not_a_new_question():
+    before = load_baseline("sde")
+    reworded = before.model_copy(update={"questions": [
+        q.model_copy(update={"prompt": f"So, {q.prompt}"}) for q in reversed(before.questions)]})
+    assert same_questions(before, reworded)
+    assert not same_questions(before, load_baseline("ai_engineer"))
 
 
 def test_plan_ids_are_cleaned():

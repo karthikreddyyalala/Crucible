@@ -1,0 +1,45 @@
+{
+  "sessionId": "guest",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "behavioral",
+      "prompt": "Tell me about a modeling idea you were confident in that didn't work.",
+      "targetDifficulty": 3,
+      "weightedFromWeakness": false,
+      "exemplarId": "aie-beh-failed-idea-1"
+    },
+    {
+      "id": "q2",
+      "type": "behavioral",
+      "prompt": "Tell me about a time you disagreed with a teammate about which modeling approach to use.",
+      "targetDifficulty": 2,
+      "weightedFromWeakness": false,
+      "exemplarId": "aie-beh-disagree-1"
+    },
+    {
+      "id": "q3",
+      "type": "behavioral",
+      "prompt": "Walk me through the most complex ML or LLM system you've built.",
+      "targetDifficulty": 3,
+      "weightedFromWeakness": false,
+      "exemplarId": "aie-beh-hardest-project-1"
+    },
+    {
+      "id": "q4",
+      "type": "behavioral",
+      "prompt": "Tell me about a time a model you shipped behaved worse in production than in evaluation.",
+      "targetDifficulty": 4,
+      "weightedFromWeakness": false,
+      "exemplarId": "aie-beh-drift-1"
+    },
+    {
+      "id": "q5",
+      "type": "behavioral",
+      "prompt": "Tell me about a time you had to explain to a non-technical stakeholder why a model got something wrong.",
+      "targetDifficulty": 2,
+      "weightedFromWeakness": false,
+      "exemplarId": "aie-beh-explain-failure-1"
+    }
+  ]
+}

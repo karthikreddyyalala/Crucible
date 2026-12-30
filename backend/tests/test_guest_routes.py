@@ -252,6 +252,12 @@ def test_same_plan_is_not_called_changed():
     assert t.plan().json()["changed"] is False
 
 
+def test_reordered_plan_is_not_called_changed():
+    t = Trial(FakeLLM(plan=_plan("Three?", "One?", "Two?", marked=("Two?",)))).to_verdict()
+    t.verdict()
+    assert t.plan().json()["changed"] is False
+
+
 def test_failed_model_call_can_be_retried():
     t = Trial()
     t.llm.fail_next = True
