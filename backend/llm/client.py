@@ -98,8 +98,8 @@ class LLMClient:
                     messages=[{"role": "user", "content": prompt}],
                 )
                 if getattr(message, "usage", None) is not None:
-                    input_tokens = message.usage.input_tokens
-                    output_tokens = message.usage.output_tokens
+                    input_tokens += message.usage.input_tokens
+                    output_tokens += message.usage.output_tokens
                 text = message.content[0].text
                 result = schema.model_validate(extract_json(text))
                 usage = CallUsage(
