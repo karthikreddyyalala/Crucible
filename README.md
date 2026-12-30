@@ -4,6 +4,8 @@ A mock interviewer that talks with you, pushes back on vague answers, and rememb
 
 Live app: https://dvbk879zy1q2l.cloudfront.net
 
+[![Play the 74-second Crucible demo](docs/media/demo-thumbnail.jpg)](https://karthikreddyy.vercel.app/videos/crucible-launch.mp4)
+
 ## Why I built this
 
 I practiced interviews with AI voice modes, and every answer got "that's great." A real interviewer would have stopped me and asked what I actually did. So I built one that does.
